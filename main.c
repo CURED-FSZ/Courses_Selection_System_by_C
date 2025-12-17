@@ -3,13 +3,16 @@
 #include <based.h> // 基础数据结构
 #include <cmd.h> // 控制台操作
 #include <log.h> // 日志操作
-#include <stdlib.h>
-#include <string.h>
 #include <menus.h> // 菜单显示
 #include <files.h> // 文件操作
 
 #include "pages/admin.h"
 #include "pages/login.h" // 登录页面
+#include "pages/student.h"
+
+#define CURRENT_VERSION 1
+#define MIN_VERSION 1
+#define MAX_VERSION 1
 
 Admin admin; // 管理员账号
 List students; // 学生列表
@@ -27,7 +30,7 @@ void init() {
     students = create_student_list(); // 创建学生列表
     courses = create_course_list(); // 创建课程列表
     interrelated = create_interrelated_list(); // 创建选课关系列表
-    init_file(&admin, &students, &courses, &interrelated); // 初始化文件
+    init_file(&admin, &students, &courses, &interrelated, CURRENT_VERSION, MIN_VERSION, MAX_VERSION); // 初始化文件
     clean(); // 清屏
 }
 
@@ -36,7 +39,7 @@ void init() {
  */
 void shutdown() {
     logger(INFO, "关闭程序", 0);
-    write_file(&admin, &students, &courses, &interrelated); // 写入文件
+    write_file(&admin, &students, &courses, &interrelated, CURRENT_VERSION); // 写入文件
     clear_list(&students); // 清空学生列表
     clear_list(&courses); // 清空课程列表
     clear_list(&interrelated); // 清空选课关系列表
@@ -86,6 +89,7 @@ int main(void) {
     }
     else {
         // 学生登录
+
         while (1) {
             clean();
             print_title();
@@ -98,26 +102,14 @@ int main(void) {
             // 菜单选择
             if (choice == '1') {
                 // 选课
-                clean();
-                print_title();
-                print_menu("学生菜单");
-                print_course_selection_operate();
+                student_course_operate(&current_login_student, &students, &courses, &interrelated);
             }
             else if (choice == '2') {
-                // 退课
-                clean();
-                print_title();
-                print_menu("课程菜单");
-                print_course_operation();
+                // 修改密码
+                change_student_password(&current_login_student);
             }
             else if (choice == '3') {
-                // 设置操作
-                clean();
-                print_title();
-                print_menu("设置菜单");
-                print_admin_setting_operation();
-            }
-            else if (choice == '4') {
+                // 返回
                 break;
             }
             else {

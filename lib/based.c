@@ -77,7 +77,7 @@ int insert_student(List *list, const char name[STU_NAME], const char id[STU_ID],
 }
 
 int insert_course(List *list, const char name[COURSE_NAME], const char id[COURSE_ID],
-                    const char teacher[COURSE_TEACHER],const int max_num) {
+                    const char teacher[COURSE_TEACHER], const char place[COURSE_PLACE], const int max_num) {
     if (!list || list->type != 2) return 0;
     if (!name || !teacher || !id) return 0;
     Course new_course = {0};
@@ -87,6 +87,8 @@ int insert_course(List *list, const char name[COURSE_NAME], const char id[COURSE
     new_course.teacher[COURSE_TEACHER - 1] = '\0';
     strncpy(new_course.id, id, COURSE_ID);
     new_course.id[COURSE_ID - 1] = '\0';
+    strncpy(new_course.place, place, COURSE_PLACE);
+    new_course.place[COURSE_PLACE - 1] = '\0';
     new_course.max_num = max_num;
 
     const Data new_data = {.course = new_course};
@@ -126,74 +128,90 @@ int insert_interrelated(List *list, const char courseID[COURSE_ID], const char s
     return 1;
 }
 
-int cmp_interrelated_stuID(const Node * node, const char* content) {
-    return strcmp(node->data.interRelated.studentID, content) == 0;
-}
-int cmp_interrelated_courseID(const Node * node, const char* content) {
-    return strcmp(node->data.interRelated.courseID, content) == 0;
-}
-int cmp_student_id(const Node * node, const char* content) {
-    return strcmp(node->data.student.id, content) == 0;
-}
-int cmp_student_name(const Node * node, const char* content) {
-    return strcmp(node->data.student.name, content) == 0;
-}
-int cmp_course_id(const Node * node, const char* content) {
-    return strcmp(node->data.course.id, content) == 0;
-}
-int cmp_course_name(const Node * node, const char* content) {
-    return strcmp(node->data.course.name, content) == 0;
+int cmp_student_id(const Node* node, const void* key) {
+    return strcmp(node->data.student.id, key) == 0;
 }
 
-int delete_node(List *list, const char* content,int (* cmp)(const Node *node, const char* content)) {
+int cmp_student_name(const Node* node, const void* key) {
+    return strcmp(node->data.student.name, key) == 0;
+}
+
+int cmp_course_id(const Node* node, const void* key) {
+    return strcmp(node->data.course.id, key) == 0;
+}
+
+int cmp_course_name(const Node* node, const void* key) {
+    return strcmp(node->data.course.name, key) == 0;
+}
+
+int cmp_interrelated_stuID(const Node* node, const void* key) {
+    return strcmp(node->data.interRelated.studentID, key) == 0;
+}
+
+int cmp_interrelated_courseID(const Node* node, const void* key) {
+    return strcmp(node->data.interRelated.courseID, key) == 0;
+}
+
+int cmp_interrelated_both(const Node* node, const void* key) {
+    const InterKey* k = key;
+    return strcmp(node->data.interRelated.studentID, k->studentID) == 0 &&
+           strcmp(node->data.interRelated.courseID,  k->courseID)  == 0;
+}
+
+
+int delete_node(List* list, const void* key, int (*cmp)(const Node*, const void*)) {
     if (!list || !list->head) return 0;
-    Node *current = list->head;
+
+    int count = 0;
+    Node* current = list->head;
+
     while (current) {
-        if (cmp(current, content)) {
-            if (current == list->head) {
+        if (cmp(current, key)) {
+
+            if (current == list->head)
                 list->head = current->next;
-            }
-            if (current == list->tail) {
+            if (current == list->tail)
                 list->tail = current->prev;
-            }
-            if (current->prev) {
+            if (current->prev)
                 current->prev->next = current->next;
-            }
-            if (current->next) {
+            if (current->next)
                 current->next->prev = current->prev;
-            }
-            Node * tmp = current;
+
+            Node* tmp = current;
             current = current->next;
             free(tmp);
             list->size--;
+            count++;
             continue;
         }
         current = current->next;
     }
-    return 1;
+    return count > 0;
 }
 
-int delete_interrelated(List *list, const char* ID) {
-    if (!list || !list->head) return 0;
-    if (list->type != 3) return 0;
-    const int len = (int)strlen(ID);
-    if (len+1 == STU_ID) {
-        delete_node(list, ID, cmp_interrelated_stuID);
-    }
-    else if (len+1 == COURSE_ID) {
-        delete_node(list, ID, cmp_interrelated_courseID);
-    }
-    else {
-        return 0;
-    }
-    return 1;
+int delete_interrelated_by_student(List* list, const char* studentID) {
+    if (!list || list->type != INTERRELATED_NODE) return 0;
+    return delete_node(list, studentID, cmp_interrelated_stuID);
+}
+
+int delete_interrelated_by_course(List* list, const char* courseID) {
+    if (!list || list->type != INTERRELATED_NODE) return 0;
+    return delete_node(list, courseID, cmp_interrelated_courseID);
+}
+
+
+int delete_interrelated_by_pair(List* list, const char* studentID, const char* courseID) {
+    if (!list || list->type != INTERRELATED_NODE) return 0;
+
+    const InterKey key = { studentID, courseID };
+    return delete_node(list, &key, cmp_interrelated_both);
 }
 
 int delete_student_by_id(List *list, List *interRelatedList,const char id[STU_ID]) {
     if (!list || !list->head || !id) return 0;
     if (list->type != 1) return 0;
     delete_node(list, id, cmp_student_id);
-    delete_interrelated(interRelatedList, id);
+    delete_interrelated_by_student(interRelatedList, id);
     return 1;
 }
 
@@ -202,7 +220,7 @@ int delete_student_by_name(List *list, List *interRelatedList, const char name[S
     if (list->type != 1) return 0;
     const Student* target = find_student_by_name(list, name);
     if (!target) return 0;
-    delete_interrelated(interRelatedList, target->id);
+    delete_interrelated_by_student(interRelatedList, target->id);
     target = NULL;
     delete_node(list, name, cmp_student_name);
     return 1;
@@ -213,7 +231,7 @@ int delete_course_by_name(List *list, List *interRelatedList, const char name[CO
     if (list->type != 2) return 0;
     const Course* target = find_course_by_name(list, name);
     if (!target) return 0;
-    delete_interrelated(interRelatedList, target->id);
+    delete_interrelated_by_course(interRelatedList, target->id);
     target  = NULL;
     delete_node(list, name, cmp_course_name);
     return 1;
@@ -319,7 +337,7 @@ void print_student(Node* node, List* courses, List* interrelated) {
     }
     const Student student = node->data.student;
     printf("|姓名: ");
-    print_aligned(student.name, STU_NAME);
+    print_aligned(student.name, STU_NAME-3);
     printf("|学号: ");
     print_aligned(student.id, STU_ID);
     printf("|选课: ");
@@ -358,11 +376,11 @@ void print_course(Node* node, List* students, List* interrelated) {
     }
     const Course course = node->data.course;
     printf("|名称: ");
-    print_aligned(course.name, COURSE_NAME);
+    print_aligned(course.name, COURSE_NAME-3);
     printf("|编号: ");
     print_aligned(course.id, COURSE_ID);
     printf("|教师: ");
-    print_aligned(course.teacher, COURSE_TEACHER);
+    print_aligned(course.teacher, COURSE_TEACHER-3);
     printf("|最大选课人数: %-4d", course.max_num);
     printf("|已选人数: %-4d", get_course_student_count(interrelated, course.id));
     printf("|选课学生: ");
@@ -373,7 +391,7 @@ void print_course(Node* node, List* students, List* interrelated) {
             if (count++ > 0) printf(", ");
             const Student* student = find_student_by_id(students, cur_inter->data.interRelated.studentID);
             if (student) {
-                print_aligned(student->name, STU_NAME);
+                print_aligned(student->name, STU_NAME-3);
             }
         }
         cur_inter = cur_inter->next;

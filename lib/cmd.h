@@ -1,14 +1,20 @@
 #ifndef CMD_H
 #define CMD_H
 
-#define DEFAULT     0
-#define RED         1
-#define GREEN       2
-#define BLUE        3
-#define BLACK       4
-#define YELLOW      5
-#define WHITE       6
-#define INTENSITY   7
+// 前景 / 背景颜色位
+#define BLACK       0x00
+#define BLUE        0x01
+#define GREEN       0x02
+#define RED         0x04
+#define INTENSITY   0x08   // 亮色修饰位
+
+#define CYAN        (BLUE | GREEN)
+#define MAGENTA     (BLUE | RED)
+#define YELLOW      (RED  | GREEN)
+#define WHITE       (RED  | GREEN | BLUE)
+
+#define DEFAULT     0xFF
+
 
 // 设置前景色和背景色
 void set_color(int foreground, int background);

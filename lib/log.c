@@ -21,7 +21,7 @@ void init_log() {
     if (logFile != NULL) {
         free(name);
     }
-    logger(INFO, "日志初始化完成", 1);
+    logger(INFO, "日志初始化完成", 0);
 }
 
 void close_log() {
@@ -49,8 +49,10 @@ void logger(const int level, const char* message, const int print) {
 
         fprintf(logFile, "[%s] [%s] %s\n", timeStr, levelStr, message);
 
-        if (print)
+        if (print) {
             printf("[%s] [%s] %s\n", timeStr, levelStr, message);
+            getchar();
+        }
         free(timeStr);
     }
     else {

@@ -9,7 +9,7 @@
 #define STU_PASSWORD 11
 #define STU_MAX_COURSE 3
 #define COURSE_NAME 25
-#define COURSE_ID 5
+#define COURSE_ID 11
 #define COURSE_TEACHER 16
 #define COURSE_PLACE 6
 #define RES_MSG 128
@@ -67,6 +67,11 @@ typedef struct List {
     NodeType type;
 } List;
 
+typedef struct {
+    const char* studentID;
+    const char* courseID;
+} InterKey;
+
 /**
  * @brief 创建学生链表
  * @return List 学生链表
@@ -101,11 +106,12 @@ int insert_student(List *list, const char name[STU_NAME], const char id[STU_ID],
  * @param name 课程名
  * @param id 课程号
  * @param teacher 任课教师
+ * @param place 上课地点
  * @param max_num 最大人数
  * @return int 1 成功 / 0 失败
  */
 int insert_course(List *list, const char name[COURSE_NAME], const char id[COURSE_ID],
-                 const char teacher[COURSE_TEACHER], int max_num);
+                 const char teacher[COURSE_TEACHER], const char place[COURSE_PLACE] , int max_num);
 
 /**
  * @brief 插入一条选课关系
@@ -117,12 +123,29 @@ int insert_course(List *list, const char name[COURSE_NAME], const char id[COURSE
 int insert_interrelated(List *list, const char courseID[COURSE_ID], const char studentID[STU_ID]);
 
 /**
- * @brief 删除选课关系（根据 ID 自动判断是 studentID 还是 courseID）
+ * @brief 删除选课关系（根据courseID）
  * @param list 选课链表
- * @param ID 学号或课程号
+ * @param courseID 课程号
  * @return int 1 成功 / 0 失败
  */
-int delete_interrelated(List *list, const char* ID);
+int delete_interrelated_by_course(List *list, const char* courseID);
+
+/**
+ * @brief 删除选课关系（根据studentID）
+ * @param list 选课链表
+ * @param studentID 学号
+ * @return int 1 成功 / 0 失败
+ */
+int delete_interrelated_by_student(List *list, const char* studentID);
+
+/**
+ * @brief 删除选课关系（根据studentID和courseID）
+ * @param list 选课链表
+ * @param studentID 学号
+ * @param courseID 课程号
+ * @return int 1 成功 / 0 失败
+ */
+int delete_interrelated_by_pair(List* list, const char* studentID, const char* courseID);
 
 /**
  * @brief 删除学生，同时删除该学生的所有选课记录

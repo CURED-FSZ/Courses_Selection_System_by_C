@@ -29,10 +29,6 @@ void admin_course_operate(List* courses, List* students, List* interrelated) {
         print_course_operation();
         char choice;
         if (get_operation_safety(&choice)) {
-            set_color(YELLOW, DEFAULT);
-            puts("输入错误，请重新输入\n");
-            reset_color();
-            getchar();
             continue;
         }
         if (choice == '1') {
@@ -69,8 +65,12 @@ void list_course(List* courses, List* students, List* interrelated) {
     }
     else {
         print_courses(students, courses, interrelated);
-        set_color(BLUE, DEFAULT);
-        printf("共计%d门课程。\n", count);
+        set_color(BLUE | INTENSITY, DEFAULT);
+        printf("共计");
+        reset_color();
+        printf("%d", count);
+        set_color(BLUE | INTENSITY, DEFAULT);
+        printf("门课程\n");
         reset_color();
         printf("%s\n", DIVIDER);
     }
@@ -88,6 +88,7 @@ void add_course(List* courses) {
         char course_id[COURSE_ID];
         char course_name[COURSE_NAME];
         char course_teacher[COURSE_TEACHER];
+        char course_place[COURSE_PLACE];
         int max_num;
 
         printf("请输入课程名称(10字以内):");
@@ -98,19 +99,20 @@ void add_course(List* courses) {
             getchar();
             continue;
         }
-        if (find_course_by_name(courses, course_name)) {
-            set_color(YELLOW, DEFAULT);
-            printf("课程[%s]已存在，请勿重复添加。\n\n", course_name);
-            reset_color();
-            puts("请按回车返回...");
-            getchar();
-            continue;
-        }
         printf("请输入课程教师(7字以内):");
         if (get_input_safety(course_teacher, COURSE_TEACHER)) {
             set_color(YELLOW, DEFAULT);
             puts("请重新输入\n");
             reset_color();
+            getchar();
+            continue;
+        }
+        const Course *course = find_course_by_name(courses, course_name);
+        if (course && strcmp(course->teacher, course_teacher) == 0) {
+            set_color(YELLOW, DEFAULT);
+            printf("课程[%s]已存在，请勿重复添加。\n\n", course_name);
+            reset_color();
+            puts("请按回车返回...");
             getchar();
             continue;
         }
@@ -130,6 +132,14 @@ void add_course(List* courses) {
             getchar();
             continue;
         }
+        printf("请输入授课地点:");
+        if (get_input_safety(course_place, COURSE_PLACE)) {
+            set_color(YELLOW, DEFAULT);
+            puts("请重新输入\n");
+            reset_color();
+            getchar();
+            continue;
+        }
         printf("请输入课程最大选课人数:");
         if (scanf("%d", &max_num) != 1 || max_num <= 0) {
             set_color(YELLOW, DEFAULT);
@@ -144,7 +154,7 @@ void add_course(List* courses) {
         while (getchar() != '\n') {}
         // 清除输入缓冲区
 
-        insert_course(courses, course_name, course_id, course_teacher, max_num);
+        insert_course(courses, course_name, course_id, course_teacher, course_place, max_num);
         logger(INFO, "添加课程", 0);
         set_color(GREEN, DEFAULT);
         printf("[%s]课程添加成功\n", course_name);
@@ -182,7 +192,7 @@ void delete_course(List* courses, List* students, List* interrelated) {
             getchar();
             continue;
         }
-        delete_course_by_name(courses, students, name);
+        delete_course_by_name(courses, interrelated, name);
 
         logger(INFO, "删除课程", 0);
         set_color(GREEN, DEFAULT);
@@ -242,9 +252,12 @@ void list_student(List* students, List* courses, List* interrelated) {
     }
     else {
         print_students(students, courses, interrelated);
-        set_color(BLUE, DEFAULT);
-        printf("共计%d名学生。\n", count);
+        set_color(BLUE | INTENSITY, DEFAULT);
+        printf("共计");
         reset_color();
+        printf("%d", count);
+        set_color(BLUE | INTENSITY, DEFAULT);
+        printf("名学生\n");
         printf("%s\n", DIVIDER);
     }
     puts("请按回车返回...");
@@ -275,6 +288,16 @@ void add_student(List*  students) {
             set_color(YELLOW, DEFAULT);
             puts("请重新输入\n");
             reset_color();
+            getchar();
+            continue;
+        }
+
+        const Student *student = find_student_by_id(students, stu_id);
+        if (student) {
+            set_color(YELLOW, DEFAULT);
+            printf("学号[%s]已存在，请勿重复添加。\n\n", stu_id);
+            reset_color();
+            puts("请按回车返回...");
             getchar();
             continue;
         }
@@ -322,7 +345,7 @@ void delete_student(List* students, List* courses, List* interrelated) {
 
         int deleted = delete_student_by_name(students, interrelated, name);
         if (!deleted) {
-            deleted = delete_student_by_id(students, interrelated, name);  // name已存id
+            deleted = delete_student_by_id(students, interrelated, id);  // name已存id
         }
         if (!deleted) {
             set_color(YELLOW, DEFAULT);
@@ -340,30 +363,6 @@ void delete_student(List* students, List* courses, List* interrelated) {
     }
     puts("请按回车返回...");
     getchar();
-}
-
-void admin_setting_operate(Admin* admin) {
-    if (!admin) return;
-    while (1) {
-        clean();
-        print_title();
-        print_menu("管理员菜单-设置操作");
-        print_admin_setting_operation();
-        char choice;
-        if (get_operation_safety(&choice))
-            continue;
-        if (choice == '1') {
-            change_admin_password(admin);
-        }
-        else if (choice == '2') {
-            break;
-        }
-        else {
-            set_color(YELLOW, DEFAULT);
-            puts("请重新输入\n");
-            reset_color();
-        }
-    }
 }
 
 void change_admin_password(Admin* admin) {

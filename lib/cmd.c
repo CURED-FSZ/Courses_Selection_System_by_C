@@ -4,32 +4,32 @@
 
 // 内部辅助：将自定义常量映射到Windows前景色属性
 static WORD MapForeground(const int color) {
-    switch (color) {
-        case BLACK:     return 0;  // 黑色
-        case RED:       return FOREGROUND_RED;
-        case GREEN:     return FOREGROUND_GREEN;
-        case BLUE:      return FOREGROUND_BLUE;
-        case YELLOW:    return FOREGROUND_RED | FOREGROUND_GREEN;
-        case WHITE:     return FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE;
-        case INTENSITY: return FOREGROUND_INTENSITY;  // 暗灰色
-        case DEFAULT:   // 默认前景色是灰色
-        default:        return FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE;
-    }
+    if (color == DEFAULT)
+        return FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE;
+
+    WORD attr = 0;
+
+    if (color & BLUE)      attr |= FOREGROUND_BLUE;
+    if (color & GREEN)     attr |= FOREGROUND_GREEN;
+    if (color & RED)       attr |= FOREGROUND_RED;
+    if (color & INTENSITY) attr |= FOREGROUND_INTENSITY;
+
+    return attr;
 }
 
 // 内部辅助：将自定义常量映射到Windows背景色属性
 static WORD MapBackground(const int color) {
-    switch (color) {
-        case BLACK:     return 0;
-        case RED:       return BACKGROUND_RED;
-        case GREEN:     return BACKGROUND_GREEN;
-        case BLUE:      return BACKGROUND_BLUE;
-        case YELLOW:    return BACKGROUND_RED | BACKGROUND_GREEN;
-        case WHITE:     return BACKGROUND_RED | BACKGROUND_GREEN | BACKGROUND_BLUE;
-        case INTENSITY: return BACKGROUND_INTENSITY;  // 灰色背景
-        case DEFAULT:   // 默认背景色是黑色
-        default:        return 0;
-    }
+    if (color == DEFAULT)
+        return 0;
+
+    WORD attr = 0;
+
+    if (color & BLUE)      attr |= BACKGROUND_BLUE;
+    if (color & GREEN)     attr |= BACKGROUND_GREEN;
+    if (color & RED)       attr |= BACKGROUND_RED;
+    if (color & INTENSITY) attr |= BACKGROUND_INTENSITY;
+
+    return attr;
 }
 
 // 设置前景色和背景色
