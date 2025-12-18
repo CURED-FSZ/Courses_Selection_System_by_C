@@ -1,33 +1,36 @@
 //
 // Created by f1779 on 2025/12/2.
 //
-#ifndef COURSESSELECTIONSYSTEM_BSED_H
-#define COURSESSELECTIONSYSTEM_BSED_H
+#ifndef COURSESSELECTIONSYSTEM_BASED_H
+#define COURSESSELECTIONSYSTEM_BASED_H
 
-#define STU_NAME 16
-#define STU_ID 11
-#define STU_PASSWORD 11
-#define STU_MAX_COURSE 3
-#define COURSE_NAME 25
-#define COURSE_ID 11
-#define COURSE_TEACHER 16
-#define COURSE_PLACE 6
-#define RES_MSG 128
-#define ADMIN_ID 11
-#define ADMIN_PASSWORD 11
-#define WIDTH 46
+#define STU_NAME 16 // 学生姓名最大长度
+#define STU_ID 11 // 学号最大长度
+#define STU_PASSWORD 11 // 学生密码最大长度
+#define STU_MAX_COURSE 3 // 学生最大选课数
 
+#define COURSE_NAME 25 // 课程名称最大长度
+#define COURSE_ID 7 // 课程编号最大长度
+#define COURSE_TEACHER 16 // 课程教师最大长度
+#define COURSE_PLACE 6 // 课程地点最大长度
+
+#define ADMIN_ID 11 // 管理员账号最大长度
+#define ADMIN_PASSWORD 11 // 管理员密码最大长度
+
+#define WIDTH 46 // 界面宽度
+
+// 管理员结构体
 typedef struct Admin {
     char id[ADMIN_ID];
     char password[ADMIN_PASSWORD];
 } Admin;
-
-typedef enum NodeType {
-    STU_NODE,
-    COURSE_NODE,
-    INTERRELATED_NODE
-} NodeType;
-
+// 数据类型枚举
+typedef enum Type {
+    STU,
+    COURSE,
+    INTERRELATED
+} Type;
+// 课程结构体
 typedef struct Course {
     char name[COURSE_NAME];
     char id[COURSE_ID];
@@ -35,38 +38,38 @@ typedef struct Course {
     char place[COURSE_PLACE];
     int max_num;
 } Course;
-
+// 学生结构体
 typedef struct Student {
     char name[STU_NAME];
     char id[STU_ID];
     char password[STU_PASSWORD];
 } Student;
-
+// 选课关系结构体
 typedef struct InterRelated {
     char studentID[STU_ID];
     char courseID[COURSE_ID];
 } InterRelated;
-
+// 通用数据联合体
 typedef union Data {
     Student student;
     Course course;
     InterRelated interRelated;
 } Data;
-
+// 链表节点结构体
 typedef struct Node {
     Data data;
-    NodeType type;
+    Type type;
     struct Node * next;
     struct Node * prev;
 } Node;
-
+// 链表结构体
 typedef struct List {
     Node * head;
     Node * tail;
     int size;
-    NodeType type;
+    Type type;
 } List;
-
+// 数据同传结构体
 typedef struct {
     const char* studentID;
     const char* courseID;
@@ -215,6 +218,15 @@ Course* find_course_by_id(const List *list, const char id[COURSE_ID]);
 Course* find_course_by_name(const List *list, const char name[COURSE_NAME]);
 
 /**
+ * @brief 判断选课关系是否存在
+ * @param interrelated 选课关系链表指针
+ * @param courseID 课程号
+ * @param studentID 学号
+ * @return int 1 存在 / 0 不存在
+ */
+int is_exist_interrelated(const List *interrelated, const char courseID[COURSE_ID], const char studentID[STU_ID]);
+
+/**
  * @brief 获取某学生已选课程的数量
  * @param interrelated_list 选课关系链表指针
  * @param student_id 学生ID
@@ -262,4 +274,25 @@ void print_courses(List* students, List* courses, List* interrelated);
  */
 void print_students(List* students, List* courses, List* interrelated);
 
-#endif //COURSESSELECTIONSYSTEM_BSED_H
+/**
+ * @brief 判断学号格式是否正确
+ * @param id 学号
+ * @return int 1 正确 / 0 错误
+ */
+int is_student_id_supplied(const char* id);
+
+/**
+ * @brief 判断课程号格式是否正确
+ * @param id 课程号
+ * @return int 1 正确 / 0 错误
+ */
+int is_course_id_supplied(const char* id);
+
+/**
+ * @brief 判断上课地点格式是否正确
+ * @param place 上课地点
+ * @return int 1 正确 / 0 错误
+ */
+int is_place_supplied(const char* place);
+
+#endif //COURSESSELECTIONSYSTEM_BASED_H

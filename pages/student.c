@@ -12,14 +12,16 @@
 #include <string.h>
 
 /* 内部函数声明 */
-static void list_courses(List* students, List* courses, List* interrelated);
+static void list_courses(List *students, List *courses, List *interrelated);
+
 static void select_course(const Student *current_login_student, const List *courses, List *interrelated);
-static void quit_course(const Student* current_login_student, const List* courses, List* interrelated);
+
+static void quit_course(const Student *current_login_student, const List *courses, List *interrelated);
 
 /**
  * @brief 学生主菜单-课程操作
  */
-void student_course_operate(Student* current, List* students, List* courses, List* interrelated) {
+void student_course_operate(Student *current, List *students, List *courses, List *interrelated) {
     if (!current || !students || !courses || !interrelated) return;
 
     while (1) {
@@ -34,17 +36,13 @@ void student_course_operate(Student* current, List* students, List* courses, Lis
 
         if (choice == '1') {
             list_courses(students, courses, interrelated);
-        }
-        else if (choice == '2') {
+        } else if (choice == '2') {
             select_course(current, courses, interrelated);
-        }
-        else if (choice == '3') {
+        } else if (choice == '3') {
             quit_course(current, courses, interrelated);
-        }
-        else if (choice == '4') {
+        } else if (choice == '4') {
             break;
-        }
-        else {
+        } else {
             set_color(YELLOW, DEFAULT);
             puts("输入错误，请重新输入");
             reset_color();
@@ -53,17 +51,14 @@ void student_course_operate(Student* current, List* students, List* courses, Lis
     }
 }
 
-/* ====================== 具体功能实现 ====================== */
-
-static void list_courses(List* students, List* courses, List* interrelated) {
+static void list_courses(List *students, List *courses, List *interrelated) {
     clean();
     print_title();
     print_menu("学生菜单-列出课程");
 
     if (courses->size == 0) {
         puts("暂无课程数据。\n");
-    }
-    else {
+    } else {
         print_courses(students, courses, interrelated);
         set_color(BLUE | INTENSITY, DEFAULT);
         printf("共计 %d 门课程\n", courses->size);
@@ -93,7 +88,7 @@ static void select_course(const Student *current_login_student, const List *cour
         if (strcmp(course_name, "q") == 0 || strcmp(course_name, "Q") == 0)
             return;
 
-        Course* course = find_course_by_name(courses, course_name);
+        Course *course = find_course_by_name(courses, course_name);
         if (!course) {
             set_color(YELLOW, DEFAULT);
             puts("未找到该课程！");
@@ -112,7 +107,15 @@ static void select_course(const Student *current_login_student, const List *cour
 
         if (get_course_student_count(interrelated, course->id) >= course->max_num) {
             set_color(YELLOW, DEFAULT);
-            puts("选课失败：课程已满");
+            puts("选课失败：课程学生已满");
+            reset_color();
+            getchar();
+            continue;
+        }
+
+        if (is_exist_interrelated(interrelated, course->id, current_login_student->id)) {
+            set_color(YELLOW, DEFAULT);
+            puts("你已选择该课程");
             reset_color();
             getchar();
             continue;
@@ -120,7 +123,7 @@ static void select_course(const Student *current_login_student, const List *cour
 
         if (!insert_interrelated(interrelated, course->id, current_login_student->id)) {
             set_color(YELLOW, DEFAULT);
-            puts("你已选择该课程");
+            puts("选课失败！");
             reset_color();
             getchar();
             continue;
@@ -138,7 +141,7 @@ static void select_course(const Student *current_login_student, const List *cour
     }
 }
 
-static void quit_course(const Student* current_login_student, const List* courses, List* interrelated) {
+static void quit_course(const Student *current_login_student, const List *courses, List *interrelated) {
     while (1) {
         clean();
         print_title();
@@ -157,7 +160,7 @@ static void quit_course(const Student* current_login_student, const List* course
         if (strcmp(course_name, "q") == 0 || strcmp(course_name, "Q") == 0)
             return;
 
-        Course* course = find_course_by_name(courses, course_name);
+        Course *course = find_course_by_name(courses, course_name);
         if (!course) {
             set_color(YELLOW, DEFAULT);
             puts("未找到该课程！");
@@ -166,9 +169,17 @@ static void quit_course(const Student* current_login_student, const List* course
             continue;
         }
 
-        if (!delete_interrelated_by_pair(interrelated, course->id, current_login_student->id)) {
+        if (!is_exist_interrelated(interrelated, course->id, current_login_student->id)) {
             set_color(YELLOW, DEFAULT);
             puts("你未选择该课程！");
+            reset_color();
+            getchar();
+            continue;
+        }
+
+        if (!delete_interrelated_by_pair(interrelated, current_login_student->id, course->id)) {
+            set_color(YELLOW, DEFAULT);
+            puts("退课失败！");
             reset_color();
             getchar();
             continue;
@@ -184,7 +195,7 @@ static void quit_course(const Student* current_login_student, const List* course
     }
 }
 
-void change_student_password(Student* current_login_student) {
+void change_student_password(Student *current_login_student, const List *students) {
     while (1) {
         clean();
         print_title();
@@ -220,6 +231,11 @@ void change_student_password(Student* current_login_student) {
         }
 
         strncpy(current_login_student->password, new_pwd, STU_PASSWORD);
+
+        Student *student = find_student_by_id(students, current_login_student->id);
+        if (student) {
+            strncpy(student->password, new_pwd, STU_PASSWORD);
+        }
         logger(INFO, "学生修改密码", 0);
         set_color(GREEN, DEFAULT);
         puts("密码修改成功");

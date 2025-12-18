@@ -124,6 +124,14 @@ void add_course(List* courses) {
             getchar();
             continue;
         }
+        if (!is_course_id_supplied(course_id)) {
+            set_color(YELLOW, DEFAULT);
+            printf("课程编号[%s]不合法，请重新输入。\n\n", course_id);
+            reset_color();
+            puts("请按回车返回...");
+            getchar();
+            continue;
+        }
         if (find_course_by_id(courses, course_id)) {
             set_color(YELLOW, DEFAULT);
             printf("课程编号[%s]已存在，请勿重复添加。\n\n", course_id);
@@ -137,6 +145,14 @@ void add_course(List* courses) {
             set_color(YELLOW, DEFAULT);
             puts("请重新输入\n");
             reset_color();
+            getchar();
+            continue;
+        }
+        if (!is_place_supplied(course_place)) {
+            set_color(YELLOW, DEFAULT);
+            printf("授课地点[%s]不合法，请重新输入。\n\n", course_place);
+            reset_color();
+            puts("请按回车返回...");
             getchar();
             continue;
         }
@@ -291,6 +307,14 @@ void add_student(List*  students) {
             getchar();
             continue;
         }
+        if (!is_student_id_supplied(stu_id)) {
+            set_color(YELLOW, DEFAULT);
+            printf("学号[%s]不合法，请重新输入。\n\n", stu_id);
+            reset_color();
+            puts("请按回车返回...");
+            getchar();
+            continue;
+        }
 
         const Student *student = find_student_by_id(students, stu_id);
         if (student) {
@@ -302,6 +326,7 @@ void add_student(List*  students) {
             continue;
         }
 
+        // 默认密码为学号
         strncpy(stu_password, stu_id, STU_PASSWORD);
 
         insert_student(students, stu_name, stu_id, stu_password);
@@ -330,22 +355,27 @@ void delete_student(List* students, List* courses, List* interrelated) {
             break;
         }
 
-        char name[STU_NAME];
-        char id[STU_ID];
+        char name_or_id[STU_NAME];
         printf("请输入学生姓名或学工号:");
-        if (get_input_safety(name, STU_NAME)) {
+        if (get_input_safety(name_or_id, STU_NAME)) {
             set_color(YELLOW, DEFAULT);
             puts("请重新输入\n");
             reset_color();
             getchar();
             continue;
         }
+        if (!is_student_id_supplied(name_or_id)) {
+            set_color(YELLOW, DEFAULT);
+            printf("学号[%s]不合法，请重新输入。\n\n", name_or_id);
+            reset_color();
+            puts("请按回车返回...");
+            getchar();
+            continue;
+        }
 
-        strcpy(id, name);
-
-        int deleted = delete_student_by_name(students, interrelated, name);
+        int deleted = delete_student_by_name(students, interrelated, name_or_id);
         if (!deleted) {
-            deleted = delete_student_by_id(students, interrelated, id);  // name已存id
+            deleted = delete_student_by_id(students, interrelated, name_or_id);
         }
         if (!deleted) {
             set_color(YELLOW, DEFAULT);
@@ -357,7 +387,7 @@ void delete_student(List* students, List* courses, List* interrelated) {
 
         logger(INFO, "删除学生", 0);
         set_color(GREEN, DEFAULT);
-        printf("[%s]学生删除成功\n", name);
+        printf("[%s]学生删除成功\n", name_or_id);
         reset_color();
         break;
     }

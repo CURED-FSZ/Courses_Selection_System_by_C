@@ -10,9 +10,9 @@
 #include "pages/login.h" // 登录页面
 #include "pages/student.h"
 
-#define CURRENT_VERSION 1
-#define MIN_VERSION 1
-#define MAX_VERSION 1
+#define CURRENT_VERSION 2
+#define MIN_VERSION 2
+#define MAX_VERSION 2
 
 Admin admin; // 管理员账号
 List students; // 学生列表
@@ -106,7 +106,7 @@ int main(void) {
             }
             else if (choice == '2') {
                 // 修改密码
-                change_student_password(&current_login_student);
+                change_student_password(&current_login_student, &students);
             }
             else if (choice == '3') {
                 // 返回
