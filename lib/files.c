@@ -32,8 +32,8 @@ void create_file_if_not_exists(List* students, List* courses, List* interrelated
 
     char admin_id[ADMIN_ID] = {0};
     char admin_password[ADMIN_PASSWORD] = {0};
-    strncpy(admin_id, "9527", ADMIN_ID);
-    strncpy(admin_password, "9527", ADMIN_PASSWORD);
+    strncpy(admin_id, "2300400001", ADMIN_ID);
+    strncpy(admin_password, "2300400001", ADMIN_PASSWORD);
     admin_id[ADMIN_ID - 1] = '\0';
     admin_password[ADMIN_PASSWORD - 1] = '\0';
 
